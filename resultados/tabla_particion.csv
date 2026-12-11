@@ -1,0 +1,4 @@
+Conjunto,Imágenes,Sesiones,Daños anotados,faro roto,pieza faltante,abolladura,desgarro,perforación,rayadura,vidrio roto
+train,9764,1298,25251,7.8,7.6,15.9,15.3,6.5,41.0,5.8
+val,1994,350,5232,6.6,7.1,13.1,12.4,7.8,45.8,7.4
+test,1800,230,4791,8.1,7.6,17.5,18.2,6.9,35.6,6.2

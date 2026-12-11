@@ -1,0 +1,41 @@
+{
+ "particion_perfil": {
+  "train": 9860,
+  "val": 2092,
+  "test": 1993
+ },
+ "grupos_perfil": 2390,
+ "miniaturas_retiradas": 304,
+ "miniaturas_con_gemela": 226,
+ "truncadas": 17,
+ "fuera_de_escala": 1,
+ "fotos_cronologia": 13213,
+ "sesiones_cronologia": 1621,
+ "movidas_cronologia": 111,
+ "fotos_numericas": 9,
+ "movidas_numericas": 3,
+ "grupos_casi_duplicados": 27,
+ "movidas_casi_duplicados": 5,
+ "movidas_md5": 0,
+ "movidas_componentes": 0,
+ "conteo_final": {
+  "train": 9764,
+  "excluida": 387,
+  "val": 1994,
+  "test": 1800
+ },
+ "instancias": {
+  "train": 25250,
+  "test": 4791,
+  "val": 5232
+ },
+ "poligonos_descartados": {
+  "train": 1
+ },
+ "sesiones_cruzadas": 0,
+ "pares_cruzados": 0,
+ "md5_cruzados": 0,
+ "dhash_cruzados": 0,
+ "disco_igual_csv": true,
+ "prueba_sin_clave_retiradas": 60
+}

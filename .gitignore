@@ -1,0 +1,29 @@
+# Solo se versiona lo que aparece en esta lista
+/*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/ProyectoFinal_Grupo1.ipynb
+!/demo_peritaje.ipynb
+!/utilidades.py
+!/evaluacion.py
+!/entrenar_yolo.py
+!/_preparar_yolo.py
+!/_evaluar_baseline.py
+!/_evaluar_yolo.py
+!/particion.csv
+!/figuras/
+!/resultados/
+!/modelo/
+!/verificacion/
+
+# Archivos pesados o que se regeneran con los scripts
+/modelo/*
+!/modelo/best.pt
+/resultados/mascaras_prueba*/
+/resultados/*_depuracion*
+/resultados/descripciones.json
+/resultados/aportes.json
+/verificacion/_prueba/
+__pycache__/
+*.pyc

@@ -1,0 +1,131 @@
+# Segmentación de daños en vehículos siniestrados con YOLO11-seg
+
+Proyecto final del curso MCD8012 Visión Computacional (Maestría en Ciencia de Datos e IA, UTEC).
+
+**Grupo 1:** Roger Reategui, Erick Rosas, Yemar Puma, Alexander Quispe, Rodrigo Zambrano
+
+A partir de una foto de un vehículo siniestrado, el sistema marca las zonas dañadas, indica el tipo de cada daño (rayadura, abolladura, desgarro, pieza faltante, faro roto, perforación o vidrio roto) con su confianza y calcula qué porcentaje de la foto ocupa el daño. Está pensado como apoyo al perito.
+
+![Etapas del sistema](figuras/00_diagrama.png)
+
+## Resultado
+
+IoU de la máscara de daño en las 1,800 fotos de prueba:
+
+| Método | IoU medio | Mediana del IoU | Fotos con IoU ≥ 0.5 |
+|---|---|---|---|
+| Marcar toda la foto como daño | 0.196 | 0.118 | 10.3 % |
+| Saturación HSV + Otsu | 0.174 | 0.105 | 7.5 % |
+| Gradiente Sobel + Otsu | 0.156 | 0.112 | 3.4 % |
+| **YOLO11n-seg (τ = 0.10)** | 0.448 | 0.456 | 45.9 % |
+
+![Un acierto y un error](figuras/04_acierto_error.png)
+
+*Verde: daño anotado. Azul: detección correcta. Rojo: falsa alarma. Naranja: daño no detectado.*
+
+El paso a paso, con el análisis y las figuras, está en [`ProyectoFinal_Grupo1.ipynb`](ProyectoFinal_Grupo1.ipynb), que se puede leer sin ejecutar nada. Si GitHub no muestra el cuaderno, se abre en [nbviewer](https://nbviewer.org/github/erosas-utec/proyecto-final-vision-computacional/blob/main/ProyectoFinal_Grupo1.ipynb).
+
+## Qué hay en el repositorio
+
+| Archivo o carpeta | Qué es |
+|---|---|
+| `ProyectoFinal_Grupo1.ipynb` | Cuaderno principal, ya ejecutado: datos, entrenamiento, umbral, resultados y diagnóstico |
+| `demo_peritaje.ipynb` | Demo: analiza una foto y, si es de prueba, la compara con la anotación |
+| `_preparar_yolo.py` | Partición por sesión de fotos, imágenes reducidas a 640 y etiquetas YOLO |
+| `entrenar_yolo.py` | Entrenamiento de YOLO11n-seg |
+| `_evaluar_baseline.py`, `_evaluar_yolo.py` | Evaluación de las líneas base y del modelo |
+| `utilidades.py`, `evaluacion.py` | Funciones compartidas |
+| `verificacion/` | Recálculo del IoU de prueba con un programa aparte |
+| `particion.csv` | Conjunto asignado a cada foto, su sesión y el motivo si fue excluida |
+| `resultados/`, `figuras/` | Métricas en CSV y JSON, y figuras |
+| `modelo/best.pt` | Pesos del modelo entrenado (unos 6 MB) |
+
+## Cómo usarlo
+
+### 1. Instalación
+
+Con Python 3.10, 3.11 o 3.12, en Windows:
+
+```
+git clone https://github.com/erosas-utec/proyecto-final-vision-computacional
+cd proyecto-final-vision-computacional
+python -m venv .venv
+.venv\Scripts\activate
+pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
+pip install -r requirements.txt
+```
+
+Usamos una GTX 1050 Ti, por eso PyTorch va fijo en 2.5.1. Sin GPU también funciona, solo que el entrenamiento tarda mucho más.
+
+### 2. Prueba rápida con una foto
+
+No necesita descargar el dataset:
+
+```
+yolo segment predict model=modelo/best.pt source=mi_foto.jpg imgsz=640 conf=0.10
+```
+
+La foto con los daños marcados queda en la carpeta que indica el mensaje final.
+
+### 3. Datos (para la demo y para reproducir los resultados)
+
+VehiDE pesa 2.25 GB y se descarga de Kaggle. Va en una carpeta `datos` al lado del repositorio, no adentro:
+
+```
+mkdir ..\datos
+curl.exe -L -o ..\datos\vehide.zip "https://www.kaggle.com/api/v1/datasets/download/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection"
+tar -xf ..\datos\vehide.zip -C ..\datos
+python _preparar_yolo.py
+```
+
+Debe quedar así:
+
+```
+datos/
+    0Train_via_annos.json
+    0Val_via_annos.json
+    image/image/
+    validation/validation/
+    yolo_vehide/              la crea _preparar_yolo.py en unos 8 minutos
+proyecto-final-vision-computacional/
+```
+
+Con esto ya corre `demo_peritaje.ipynb`. Para volver a ejecutar `ProyectoFinal_Grupo1.ipynb` y `verificacion/recalcular_iou.py` hace falta además el paso 4, que crea las máscaras de `resultados/mascaras_prueba/`.
+
+### 4. Volver a evaluar con nuestros pesos
+
+```
+python _evaluar_baseline.py
+python _evaluar_yolo.py val --pesos modelo/best.pt
+python _evaluar_yolo.py test --pesos modelo/best.pt
+python _evaluar_yolo.py map --pesos modelo/best.pt
+```
+
+El primero tarda unos 4 minutos. `val` elige el umbral en validación, `test` calcula las métricas en prueba con ese umbral y `map`, el mAP50 de máscara por tipo de daño.
+
+### 5. Volver a entrenar (opcional)
+
+```
+python entrenar_yolo.py completo
+copy runs\yolo11n_seg_vehide\weights\best.pt modelo\best.pt
+copy runs\yolo11n_seg_vehide\results.csv resultados\entrenamiento.csv
+```
+
+Son 15 épocas, unas 5.1 horas en una GTX 1050 Ti. Después se repite el paso 4.
+
+## Cómo separamos los datos
+
+Las fotos de un mismo siniestro se parecen mucho, así que la unidad de partición es la sesión de fotos (tomas separadas por 10 minutos o menos) y no la imagen. También agrupamos las fotos con otros formatos de nombre, retiramos miniaturas, casi duplicados y archivos dañados, y dejamos en prueba solo fotos cuyo nombre trae la fecha o un identificador del vehículo.
+
+Quedaron 9,764 fotos de entrenamiento, 1,994 de validación y 1,800 de prueba. `_preparar_yolo.py` comprueba que ninguna sesión ni ningún duplicado detectado quede en dos conjuntos.
+
+## Limitaciones
+
+- Falla sobre todo en los daños pequeños: en prueba detectó el 16 % de los que ocupan menos del 1 % de la foto y el 58 % de los que ocupan 5 % o más.
+- VehiDE no trae autos sin daño, así que las falsas alarmas en autos sanos no se miden con este conjunto.
+- El porcentaje es respecto de la foto y no del vehículo: cambia con la distancia y el encuadre.
+- Si un mismo auto fue fotografiado en días distintos, la partición por sesión no lo detecta.
+
+## Datos y licencias
+
+Las fotos y las anotaciones son de VehiDE (Huynh et al., 2023), en la distribución publicada en [Kaggle](https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection). Las usamos con fines académicos y no las redistribuimos: en las figuras aparecen unas pocas, con los datos del perito y las placas pixelados. Los pesos de `modelo/best.pt` parten de YOLO11n-seg de Ultralytics, que tiene licencia AGPL-3.0.
