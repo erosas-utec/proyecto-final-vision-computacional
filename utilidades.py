@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Funciones compartidas: lectura de VehiDE, partición por sesión, métodos clásicos, métricas y dibujo.
+Funciones compartidas: lectura de VehiDE, partición por sesión, métodos clásicos, métricas y pixelado de datos personales.
 La primera parte es la misma del perfil, para que la partición y el baseline sean idénticos.
 """
 import os
@@ -124,7 +124,7 @@ def asignar_sesiones(nombres, ventana):
 
 
 def iou(prediccion, verdad):
-    """Intersección sobre unión entre dos máscaras binarias."""
+    """Intersección sobre unión entre dos máscaras binarias. Si las dos están vacías devuelve 1."""
     p = prediccion > 0
     v = verdad > 0
     interseccion = np.logical_and(p, v).sum()
@@ -135,7 +135,7 @@ def iou(prediccion, verdad):
 
 
 def dice(prediccion, verdad):
-    """Coeficiente de Dice entre dos máscaras binarias."""
+    """Coeficiente de Dice entre dos máscaras binarias. Si las dos están vacías devuelve 1."""
     p = prediccion > 0
     v = verdad > 0
     suma = p.sum() + v.sum()
@@ -322,8 +322,7 @@ def _corte(a, b, eje, limite):
 
 
 def mascara_poligonos(regiones, alto, ancho):
-    """Rasteriza los polígonos sin mover sus vértices: fillPoly pinta solo la parte que cae
-    dentro de la imagen, que es la intersección del polígono con el rectángulo."""
+    """Máscara binaria de los polígonos sin mover sus vértices. fillPoly solo pinta lo que cae dentro de la foto."""
     mascara = np.zeros((alto, ancho), dtype=np.uint8)
     for region in regiones:
         xs = np.round(np.array(region["all_x"], dtype=np.float64)).astype(np.int32)

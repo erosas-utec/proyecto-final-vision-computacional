@@ -101,7 +101,7 @@ def main():
         json.dump(resumen, f, ensure_ascii=False, indent=1)
     print("Autos sin daño: %d fotos, %d con alguna detección (%.0f %%), área marcada media %.1f %%" % (
         len(salida), con, 100 * con / len(salida), resumen["area_media_pct"]))
-    print("Con alguna detección según τ:", resumen["con_alguna_deteccion_por_tau"])
+    print("Con alguna detección según tau:", resumen["con_alguna_deteccion_por_tau"])
     print("Tipos marcados:", resumen["fotos_por_tipo"])
 
 

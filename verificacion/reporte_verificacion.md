@@ -27,7 +27,7 @@ Cada foto tiene el mismo peso en la media.
 | 20012020_164907image934401.jpg | 0.498364502595 | 0.498365000000 | 4.97404536726e-07 |
 | 16012020_095206image960345.jpg | 0.008429502641 | 0.008430000000 | 4.97359209371e-07 |
 
-## Baseline trivial de toda la partición de prueba
+## Línea base trivial de toda la partición de prueba
 
 Se cotejaron **1800 fotos** con `baseline_prueba.csv` usando la fracción de píxeles dañados.
 Diferencia absoluta máxima **0.000000500000** (`31012020_080636image422864.jpg`).

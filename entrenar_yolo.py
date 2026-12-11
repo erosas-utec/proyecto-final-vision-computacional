@@ -5,6 +5,7 @@ Ajusta YOLO11n-seg (preentrenado en COCO) a los 7 tipos de daño de VehiDE.
 Uso:
     python entrenar_yolo.py piloto     una época con el 10 % de entrenamiento, para revisar memoria y pérdidas
     python entrenar_yolo.py completo   15 épocas; las 3 últimas sin mosaico
+    python entrenar_yolo.py reanudar   continúa el entrenamiento completo si se cortó
 """
 import argparse
 import ctypes
@@ -36,6 +37,7 @@ def main():
     if os.name == "nt":
         # evita que Windows se suspenda mientras entrena
         ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001 | 0x00000002)
+    # no envía estadísticas de uso a Ultralytics
     settings.update({"sync": False})
 
     # descarga los pesos preentrenados en modelo/

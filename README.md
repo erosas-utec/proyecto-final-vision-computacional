@@ -31,7 +31,7 @@ El paso a paso, con el análisis y las figuras, está en [`ProyectoFinal_Grupo1.
 
 ![La app en el celular: inicio, portada y resultado](figuras/app.jpg)
 
-Se toma una foto con el celular y la app marca los daños, dice de qué tipo es cada uno y cuánto ocupa. El modelo corre en el mismo celular, dentro del navegador, así que la foto no se envía a ningún servidor. Después de abrirla una vez también funciona sin internet. En 150 fotos de prueba dio un IoU medio de 0.420, y el cuaderno 0.421.
+Se toma una foto con el celular y la app marca los daños, dice de qué tipo es cada uno y cuánto ocupa. El modelo corre en el mismo celular, dentro del navegador, así que la foto no se envía a ningún servidor. Después de abrirla una vez también funciona sin internet. En 150 fotos de prueba al azar dio un IoU medio de 0.420; el cuaderno, en esas mismas fotos, 0.421.
 
 Para abrirla desde una copia del repositorio:
 
@@ -125,7 +125,7 @@ python _evaluar_yolo.py map --pesos modelo/best.pt
 python _evaluar_sanos.py
 ```
 
-El primero tarda unos 4 minutos. `val` elige el umbral en validación, `test` calcula las métricas en prueba con ese umbral y `map`, el mAP50 de máscara por tipo de daño. El último mide las falsas alarmas en autos sin daño; la primera vez descarga las 100 fotos. Sin GPU todo el paso tarda cerca de media hora y el IoU medio sale 0.447 en vez de 0.448, por redondeos.
+El primero tarda unos 4 minutos. `val` elige el umbral en validación, `test` calcula las métricas en prueba con ese umbral y `map`, el mAP@0.5 de máscara por tipo de daño. El último mide las falsas alarmas en autos sin daño; la primera vez descarga las 100 fotos. Sin GPU todo el paso tarda cerca de media hora y el IoU medio sale 0.447 en vez de 0.448, por redondeos.
 
 ### 5. Volver a entrenar (opcional)
 

@@ -22,15 +22,15 @@ import cv2
 import utilidades as U
 import evaluacion as E
 
-PESOS = os.path.join(E.BASE, "runs", "yolo11n_seg_vehide", "weights", "best.pt")
+PESOS = os.path.join(E.BASE, "modelo", "best.pt")
 TAUS = [0.05, 0.10, 0.15, 0.20, 0.25, 0.35, 0.50, 0.65]
 MARGEN_TAU = 0.005        # los tau a esta distancia o menos del mejor IoU se consideran empatados
 DIR_RES = os.path.join(E.BASE, "resultados")
 
 
 def elegir_tau(tabla):
-    """Criterio, solo con validación: el tau con mayor IoU medio por imagen; entre los que quedan a
-    MARGEN_TAU o menos de ese máximo, el de mayor F1 por daño."""
+    """Elige tau solo con validación: el de mayor IoU medio por imagen. Si varios quedan a MARGEN_TAU
+    o menos de ese máximo, gana el de mayor F1 por daño."""
     mejor = max(f["iou_medio"] for f in tabla)
     candidatos = [f for f in tabla if f["iou_medio"] >= mejor - MARGEN_TAU]
     return max(candidatos, key=lambda f: (f["f1"], f["iou_medio"]))
@@ -217,7 +217,7 @@ def main():
         metricas = modelo.val(data=datos, split="test", imgsz=U.LADO_EVALUACION, batch=8, conf=0.001, iou=0.7,
                               workers=0, plots=True, project=os.path.join(E.BASE, "runs"), name="val_prueba", exist_ok=True,
                               device=args.device, verbose=False)
-        nombres = [U.NOMBRES_ES[i] for i in range(len(U.NOMBRES_ES))]
+        nombres = U.NOMBRES_ES
         por_clase = {nombres[int(c)]: float(ap) for c, ap in zip(metricas.seg.ap_class_index, metricas.seg.ap50)}
         resumen = {"mask_map50": float(metricas.seg.map50), "mask_map50_95": float(metricas.seg.map),
                    "box_map50": float(metricas.box.map50), "mask_ap50_por_tipo": por_clase}

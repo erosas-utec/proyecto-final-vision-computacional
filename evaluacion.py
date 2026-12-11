@@ -80,14 +80,14 @@ def union_desde(mascaras, confianzas, tau):
 
 
 def iou_mascaras(a, b):
-    """IoU entre dos máscaras booleanas."""
+    """IoU entre dos máscaras booleanas, para emparejar daños. Si las dos están vacías devuelve 0."""
     union = np.logical_or(a, b).sum()
     return 0.0 if union == 0 else np.logical_and(a, b).sum() / union
 
 
 def emparejar(mascaras, clases, confianzas, verdades, tau, misma_clase=True):
-    """TP, FP y FN por instancia como en la sesión 11: predicciones de mayor a menor confianza,
-    cada referencia se usa una sola vez y cuenta como acierto con IoU de máscara >= 0.5."""
+    """TP, FP y FN por daño, como en la sesión 11 pero con el IoU entre máscaras en vez de cajas:
+    predicciones de mayor a menor confianza, cada referencia se usa una sola vez y acierta con IoU >= 0.5."""
     orden = [i for i in np.argsort(-confianzas) if confianzas[i] >= tau]
     libre = [True] * len(verdades)
     tp = fp = 0
@@ -128,9 +128,9 @@ def emparejar_detalle(mascaras, clases, confianzas, verdades, tau):
 
 
 def matriz_confusion(mascaras, clases, confianzas, verdades, tau, n=7):
-    """Matriz de confusión por daño: filas, tipo anotado; columnas, tipo predicho. La última fila es
-    "sin daño anotado" (FP) y la última columna, "no detectado" (FN). Primero se empareja con el mismo
-    tipo y después, con lo que sobra, sin exigirlo."""
+    """Matriz de confusión por daño. Filas: tipo anotado. Columnas: tipo predicho. La última fila cuenta
+    los FP ("sin daño anotado") y la última columna los FN ("no detectado"). Primero se empareja con el
+    mismo tipo y luego, con lo que sobra, sin exigirlo."""
     matriz = np.zeros((n + 1, n + 1), int)
     predichas = [i for i in np.argsort(-confianzas) if confianzas[i] >= tau]
     libres = list(range(len(verdades)))
@@ -168,7 +168,7 @@ def pintar(rgb, mascara, color, alfa=0.45):
 
 
 def resumen_conteos(tp, fp, fn):
-    """Precision, recall y F1 con la convención de devolver 0 si el denominador es 0."""
+    """Precision, recall y F1. Si el denominador es 0, devuelve 0."""
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
     f1 = 2 * tp / (2 * tp + fp + fn) if tp + fp + fn else 0.0

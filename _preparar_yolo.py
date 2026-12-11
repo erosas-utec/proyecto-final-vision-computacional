@@ -8,8 +8,9 @@ Arma el dataset de segmentación para YOLO a partir de VehiDE.
    - junta en una sola cronología las tres familias de nombres con fecha (DDMMAAAA_HHMMSS,
      AAAAMMDD_HHMMSS y los identificadores z<número>) con la ventana de 10 minutos;
    - pasa a entrenamiento las fotos con nombre solo numérico, que no traen fecha;
-   - pasa a entrenamiento los casi duplicados por contenido (dHash) y los archivos idénticos (MD5)
-     que hayan quedado en conjuntos distintos.
+   - retira los casi duplicados por contenido (dHash) repartidos entre conjuntos y deja la copia de
+     train (o la de val si no hay en train);
+   - pasa a entrenamiento los archivos idénticos (MD5) que hayan quedado en conjuntos distintos.
 3. Excluye archivos truncados y anotaciones en otra escala, y deja en prueba solo las fotos con
    fecha o identificador del vehículo en el nombre.
 4. Escribe particion.csv y, en carpetas limpias, las imágenes reducidas a 640 de lado mayor,
@@ -121,6 +122,7 @@ def grupos_casi_duplicados(nombres, huellas):
         for i, h in enumerate(huellas):
             cubetas[(h >> (16 * bloque)) & 0xFFFF].append(i)
         for miembros in cubetas.values():
+            # las cubetas muy grandes se saltan para no comparar miles de pares
             if len(miembros) < 2 or len(miembros) > 400:
                 continue
             for a in range(len(miembros)):

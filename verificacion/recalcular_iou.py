@@ -116,7 +116,7 @@ def crear_prueba(muestra, anotaciones, destino):
         contenido.tofile(mascaras / (Path(foto.nombre).stem + ".png"))
         filas.append((foto.nombre, iou, dice, area / referencia.size, caso))
     tabla = pd.DataFrame(filas, columns=["nombre", *METRICAS, "caso"])
-    # guarda las filas en orden inverso
+    # guarda las filas al revés, para probar que se compara por nombre y no por posición
     tabla.iloc[::-1].to_csv(destino / "resultados_prueba.csv", index=False)
 
 
@@ -160,7 +160,7 @@ def generar_reporte(prueba, propias, publicadas, diferencias, error_baseline):
 
     peor = error_baseline.idxmax()
     fuera = int((error_baseline > TOL_BASELINE).sum())
-    lineas.extend(["", "## Baseline trivial de toda la partición de prueba", "",
+    lineas.extend(["", "## Línea base trivial de toda la partición de prueba", "",
                    f"Se cotejaron **{len(error_baseline)} fotos** con "
                    "`baseline_prueba.csv` usando la fracción de píxeles dañados.",
                    f"Diferencia absoluta máxima **{error_baseline.max():.12f}** "
