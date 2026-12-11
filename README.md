@@ -113,7 +113,7 @@ proyecto-final-vision-computacional/
 
 Los avisos `Corrupt JPEG data` que aparecen al preparar son normales: son archivos dañados de VehiDE que el script retira.
 
-Con esto ya corre `demo_peritaje.ipynb` (la última celda usa las fotos que baja `_evaluar_sanos.py`). Para volver a ejecutar `ProyectoFinal_Grupo1.ipynb` y `verificacion/recalcular_iou.py` hace falta además el paso 4, que crea las máscaras de `resultados/mascaras_prueba/`.
+Con esto ya corre `demo_peritaje.ipynb` (la celda de autos sin daño usa las fotos que baja `_evaluar_sanos.py`). Para volver a ejecutar `ProyectoFinal_Grupo1.ipynb` y `verificacion/recalcular_iou.py` hace falta además el paso 4, que crea las máscaras de `resultados/mascaras_prueba/`.
 
 ### 4. Volver a evaluar con nuestros pesos
 
@@ -152,4 +152,4 @@ Quedaron 9,764 fotos de entrenamiento, 1,994 de validación y 1,800 de prueba. `
 
 ## Datos y licencias
 
-Las fotos y las anotaciones son de VehiDE (Huynh et al., 2023), en la distribución publicada en [Kaggle](https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection). Las usamos con fines académicos y no las redistribuimos: en las figuras aparecen unas pocas, con los datos del perito y las placas pixelados. Los autos sin daño son de Stanford Cars (Krause et al., 2013), en la copia de [Hugging Face](https://huggingface.co/datasets/tanganke/stanford_cars). Los pesos de `modelo/best.pt` parten de YOLO11n-seg de Ultralytics, que tiene licencia AGPL-3.0. La app usa ONNX Runtime Web (licencia MIT) y la tipografía Urbanist (licencia SIL OFL).
+Las fotos y las anotaciones son de VehiDE (Huynh et al., 2023), en la distribución publicada en [Kaggle](https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection). Las usamos con fines académicos y no redistribuimos el dataset: solo aparecen unas pocas en las figuras y seis en la app, con los datos del perito y las placas tapados. Los autos sin daño son de Stanford Cars (Krause et al., 2013), en la copia de [Hugging Face](https://huggingface.co/datasets/tanganke/stanford_cars). Los pesos de `modelo/best.pt` parten de YOLO11n-seg de Ultralytics, que tiene licencia AGPL-3.0. La app usa ONNX Runtime Web (licencia MIT) y la tipografía Urbanist (licencia SIL OFL).
