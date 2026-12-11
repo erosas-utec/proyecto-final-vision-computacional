@@ -1,0 +1,101 @@
+archivo,auto,detecciones,area_pct,confianza_mayor,tipo_mayor
+sano_0975.jpg,GMC Savana Van 2012,1,9.13,0.457,vidrio roto
+sano_2617.jpg,Lincoln Town Car Sedan 2011,4,5.04,0.316,abolladura
+sano_4116.jpg,Toyota 4Runner SUV 2012,1,0.48,0.421,pieza faltante
+sano_7793.jpg,Dodge Durango SUV 2012,2,2.41,0.162,faro roto
+sano_4192.jpg,Audi S6 Sedan 2011,2,5.65,0.223,pieza faltante
+sano_5301.jpg,Bentley Continental Supersports Conv. Convertible 2012,2,42.1,0.441,rayadura
+sano_7045.jpg,Chrysler Town and Country Minivan 2012,1,2.33,0.106,faro roto
+sano_7806.jpg,Dodge Durango SUV 2012,2,2.47,0.15,faro roto
+sano_0840.jpg,Ford Fiesta Sedan 2012,0,0.0,0.06,faro roto
+sano_7242.jpg,Daewoo Nubira Wagon 2002,5,34.22,0.18,pieza faltante
+sano_1829.jpg,Hyundai Elantra Touring Hatchback 2012,1,14.08,0.787,vidrio roto
+sano_7330.jpg,Dodge Caliber Wagon 2007,0,0.0,0.056,faro roto
+sano_4923.jpg,Acura TL Type-S 2008,0,0.0,0.0,
+sano_5091.jpg,BMW M3 Coupe 2012,1,3.03,0.22,pieza faltante
+sano_4559.jpg,Audi S5 Coupe 2012,1,0.04,0.102,perforación
+sano_3445.jpg,Ram C/V Cargo Van Minivan 2012,3,2.06,0.259,faro roto
+sano_6417.jpg,Chevrolet Express Cargo Van 2007,0,0.0,0.088,pieza faltante
+sano_4690.jpg,Audi TT RS Coupe 2012,0,0.0,0.0,
+sano_4487.jpg,Acura TL Sedan 2012,0,0.0,0.067,pieza faltante
+sano_6900.jpg,Chevrolet Silverado 1500 Regular Cab 2012,0,0.0,0.071,faro roto
+sano_5984.jpg,Chevrolet Silverado 1500 Hybrid Crew Cab 2012,0,0.0,0.084,pieza faltante
+sano_6361.jpg,Chevrolet Tahoe Hybrid SUV 2012,2,7.02,0.12,vidrio roto
+sano_6292.jpg,Chevrolet Impala Sedan 2007,0,0.0,0.062,abolladura
+sano_4021.jpg,Toyota Camry Sedan 2012,0,0.0,0.0,
+sano_6152.jpg,Chevrolet Traverse SUV 2012,1,0.5,0.126,pieza faltante
+sano_6333.jpg,Chevrolet Tahoe Hybrid SUV 2012,2,3.76,0.181,pieza faltante
+sano_4804.jpg,BMW 1 Series Coupe 2012,0,0.0,0.0,
+sano_3613.jpg,Scion xD Hatchback 2012,0,0.0,0.067,desgarro
+sano_1965.jpg,Infiniti G Coupe IPL 2012,10,8.45,0.375,pieza faltante
+sano_0020.jpg,AM General Hummer SUV 2000,1,75.67,0.708,pieza faltante
+sano_5031.jpg,BMW X5 SUV 2007,1,0.52,0.103,pieza faltante
+sano_0661.jpg,Ford F-150 Regular Cab 2012,0,0.0,0.068,abolladura
+sano_0907.jpg,GMC Terrain SUV 2012,2,6.88,0.632,pieza faltante
+sano_2353.jpg,Lamborghini Reventon Coupe 2008,2,22.3,0.217,pieza faltante
+sano_6690.jpg,Aston Martin V8 Vantage Convertible 2012,1,0.39,0.118,pieza faltante
+sano_0803.jpg,Ford E-Series Wagon Van 2012,1,1.95,0.159,pieza faltante
+sano_3683.jpg,Spyker C8 Coupe 2009,0,0.0,0.078,pieza faltante
+sano_0094.jpg,Aston Martin Virage Coupe 2012,3,1.17,0.287,pieza faltante
+sano_6674.jpg,Chevrolet Silverado 1500 Classic Extended Cab 2007,1,17.9,0.112,abolladura
+sano_7298.jpg,Dodge Caliber Wagon 2012,0,0.0,0.053,perforación
+sano_5612.jpg,Bugatti Veyron 16.4 Coupe 2009,0,0.0,0.084,desgarro
+sano_4016.jpg,Toyota Camry Sedan 2012,1,0.4,0.111,faro roto
+sano_5565.jpg,Bugatti Veyron 16.4 Convertible 2009,1,3.98,0.15,pieza faltante
+sano_2574.jpg,Land Rover LR2 SUV 2012,0,0.0,0.082,abolladura
+sano_1722.jpg,Hyundai Accent Sedan 2012,0,0.0,0.078,faro roto
+sano_3254.jpg,Nissan Juke Hatchback 2012,0,0.0,0.072,pieza faltante
+sano_2060.jpg,Jaguar XK XKR 2012,0,0.0,0.065,perforación
+sano_2848.jpg,Mercedes-Benz 300-Class Convertible 1993,0,0.0,0.09,abolladura
+sano_8027.jpg,FIAT 500 Convertible 2012,6,3.0,0.226,pieza faltante
+sano_7612.jpg,Dodge Dakota Crew Cab 2010,3,3.61,0.152,pieza faltante
+sano_2921.jpg,Mercedes-Benz SL-Class Coupe 2009,4,3.38,0.584,pieza faltante
+sano_6595.jpg,Chevrolet TrailBlazer SS 2009,2,4.9,0.219,pieza faltante
+sano_3083.jpg,Mercedes-Benz Sprinter Van 2012,3,19.3,0.815,pieza faltante
+sano_6110.jpg,Chevrolet Corvette Ron Fellows Edition Z06 2007,1,0.44,0.186,pieza faltante
+sano_4207.jpg,Audi S6 Sedan 2011,1,6.27,0.295,pieza faltante
+sano_5224.jpg,BMW X3 SUV 2012,2,0.68,0.185,abolladura
+sano_0625.jpg,Ford GT Coupe 2006,1,5.19,0.228,pieza faltante
+sano_5923.jpg,Cadillac Escalade EXT Crew Cab 2007,1,3.19,0.187,pieza faltante
+sano_2788.jpg,Audi 100 Sedan 1994,1,40.88,0.213,pieza faltante
+sano_0734.jpg,Ford F-150 Regular Cab 2007,2,5.41,0.137,pieza faltante
+sano_4566.jpg,Audi S5 Coupe 2012,2,0.5,0.133,pieza faltante
+sano_4407.jpg,Volvo XC90 SUV 2007,4,1.52,0.27,faro roto
+sano_2393.jpg,Audi V8 Sedan 1994,0,0.0,0.0,
+sano_2356.jpg,Audi V8 Sedan 1994,1,1.74,0.1,rayadura
+sano_3747.jpg,Audi TT Hatchback 2011,1,0.06,0.249,perforación
+sano_1154.jpg,Geo Metro Convertible 1993,1,3.89,0.176,pieza faltante
+sano_7180.jpg,Aston Martin V8 Vantage Coupe 2012,0,0.0,0.059,abolladura
+sano_5282.jpg,Bentley Continental Supersports Conv. Convertible 2012,3,1.35,0.338,perforación
+sano_5766.jpg,Buick Enclave SUV 2012,1,3.05,0.124,abolladura
+sano_5868.jpg,Cadillac CTS-V Sedan 2012,1,0.72,0.182,desgarro
+sano_4730.jpg,BMW ActiveHybrid 5 Sedan 2012,2,1.79,0.345,perforación
+sano_2531.jpg,Land Rover Range Rover SUV 2012,4,6.37,0.461,pieza faltante
+sano_0202.jpg,Ferrari 458 Italia Convertible 2012,1,1.19,0.108,pieza faltante
+sano_6945.jpg,Chrysler Aspen SUV 2009,0,0.0,0.078,pieza faltante
+sano_5823.jpg,Acura Integra Type R 2001,1,2.72,0.147,pieza faltante
+sano_3021.jpg,Mercedes-Benz S-Class Sedan 2012,5,33.04,0.254,rayadura
+sano_2978.jpg,Mercedes-Benz E-Class Sedan 2012,0,0.0,0.054,pieza faltante
+sano_3777.jpg,Suzuki Aerio Sedan 2007,1,3.03,0.547,vidrio roto
+sano_3458.jpg,Ram C/V Cargo Van Minivan 2012,1,0.4,0.197,pieza faltante
+sano_0742.jpg,Ford F-150 Regular Cab 2007,3,19.97,0.45,abolladura
+sano_3266.jpg,Audi 100 Wagon 1994,1,0.35,0.36,vidrio roto
+sano_4798.jpg,BMW 1 Series Coupe 2012,2,7.64,0.158,faro roto
+sano_4542.jpg,Audi S5 Convertible 2012,1,11.61,0.635,pieza faltante
+sano_4083.jpg,Toyota 4Runner SUV 2012,0,0.0,0.0,
+sano_7104.jpg,Chrysler 300 SRT-8 2010,1,1.13,0.146,abolladura
+sano_0953.jpg,GMC Savana Van 2012,1,1.13,0.21,pieza faltante
+sano_3485.jpg,Rolls-Royce Phantom Drophead Coupe Convertible 2012,0,0.0,0.073,pieza faltante
+sano_4148.jpg,Volkswagen Golf Hatchback 2012,2,4.8,0.181,pieza faltante
+sano_6574.jpg,Chevrolet TrailBlazer SS 2009,2,82.17,0.357,pieza faltante
+sano_6145.jpg,Chevrolet Traverse SUV 2012,2,1.71,0.233,pieza faltante
+sano_7100.jpg,Chrysler 300 SRT-8 2010,0,0.0,0.065,perforación
+sano_4916.jpg,Acura TL Type-S 2008,3,2.56,0.255,faro roto
+sano_7171.jpg,Aston Martin V8 Vantage Coupe 2012,1,3.52,0.572,pieza faltante
+sano_4022.jpg,Toyota Camry Sedan 2012,0,0.0,0.1,pieza faltante
+sano_3261.jpg,Audi 100 Wagon 1994,2,3.46,0.269,pieza faltante
+sano_7510.jpg,Dodge Sprinter Cargo Van 2009,0,0.0,0.056,faro roto
+sano_4297.jpg,Volvo C30 Hatchback 2012,0,0.0,0.077,faro roto
+sano_2118.jpg,Jeep Patriot SUV 2012,0,0.0,0.091,abolladura
+sano_6917.jpg,Chevrolet Silverado 1500 Regular Cab 2012,1,6.55,0.163,pieza faltante
+sano_3440.jpg,Ram C/V Cargo Van Minivan 2012,4,39.52,0.226,pieza faltante

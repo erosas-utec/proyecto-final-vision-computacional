@@ -1,0 +1,21 @@
+{
+ "tau": 0.1,
+ "fotos": 100,
+ "con_alguna_deteccion": 68,
+ "area_media_pct": 6.176699999999999,
+ "area_mediana_pct": 1.435,
+ "con_alguna_deteccion_por_tau": {
+  "0.10": 68,
+  "0.25": 26,
+  "0.50": 8
+ },
+ "fotos_por_tipo": {
+  "pieza faltante": 47,
+  "faro roto": 13,
+  "abolladura": 9,
+  "vidrio roto": 8,
+  "perforación": 7,
+  "rayadura": 5,
+  "desgarro": 4
+ }
+}

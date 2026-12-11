@@ -34,6 +34,7 @@ El paso a paso, con el análisis y las figuras, está en [`ProyectoFinal_Grupo1.
 | `_preparar_yolo.py` | Partición por sesión de fotos, imágenes reducidas a 640 y etiquetas YOLO |
 | `entrenar_yolo.py` | Entrenamiento de YOLO11n-seg |
 | `_evaluar_baseline.py`, `_evaluar_yolo.py` | Evaluación de las líneas base y del modelo |
+| `_evaluar_sanos.py`, `autos_sanos_lista.csv` | Falsas alarmas en 100 fotos de autos sin daño |
 | `utilidades.py`, `evaluacion.py` | Funciones compartidas |
 | `verificacion/` | Recálculo del IoU de prueba con un programa aparte |
 | `particion.csv` | Conjunto asignado a cada foto, su sesión y el motivo si fue excluida |
@@ -51,11 +52,13 @@ git clone https://github.com/erosas-utec/proyecto-final-vision-computacional
 cd proyecto-final-vision-computacional
 python -m venv .venv
 .venv\Scripts\activate
-pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
+pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 ```
 
-Usamos una GTX 1050 Ti, por eso PyTorch va fijo en 2.5.1. Sin GPU también funciona, solo que el entrenamiento tarda mucho más.
+Eso instala la versión sin GPU, que alcanza para todo menos para entrenar. Con una tarjeta NVIDIA conviene cambiar `cpu` por `cu121` en la cuarta línea; nosotros usamos una GTX 1050 Ti. En Mac o Linux, la tercera línea es `source .venv/bin/activate` y `torch` se instala sin `--index-url`.
+
+Los cuadernos se abren en VS Code eligiendo como kernel el Python de `.venv`, o con `jupyter notebook`.
 
 ### 2. Prueba rápida con una foto
 
@@ -90,7 +93,9 @@ datos/
 proyecto-final-vision-computacional/
 ```
 
-Con esto ya corre `demo_peritaje.ipynb`. Para volver a ejecutar `ProyectoFinal_Grupo1.ipynb` y `verificacion/recalcular_iou.py` hace falta además el paso 4, que crea las máscaras de `resultados/mascaras_prueba/`.
+Los avisos `Corrupt JPEG data` que aparecen al preparar son normales: son archivos dañados de VehiDE que el script retira.
+
+Con esto ya corre `demo_peritaje.ipynb` (la última celda usa las fotos que baja `_evaluar_sanos.py`). Para volver a ejecutar `ProyectoFinal_Grupo1.ipynb` y `verificacion/recalcular_iou.py` hace falta además el paso 4, que crea las máscaras de `resultados/mascaras_prueba/`.
 
 ### 4. Volver a evaluar con nuestros pesos
 
@@ -99,9 +104,10 @@ python _evaluar_baseline.py
 python _evaluar_yolo.py val --pesos modelo/best.pt
 python _evaluar_yolo.py test --pesos modelo/best.pt
 python _evaluar_yolo.py map --pesos modelo/best.pt
+python _evaluar_sanos.py
 ```
 
-El primero tarda unos 4 minutos. `val` elige el umbral en validación, `test` calcula las métricas en prueba con ese umbral y `map`, el mAP50 de máscara por tipo de daño.
+El primero tarda unos 4 minutos. `val` elige el umbral en validación, `test` calcula las métricas en prueba con ese umbral y `map`, el mAP50 de máscara por tipo de daño. El último mide las falsas alarmas en autos sin daño; la primera vez descarga las 100 fotos. Sin GPU todo el paso tarda cerca de media hora y el IoU medio sale 0.447 en vez de 0.448, por redondeos.
 
 ### 5. Volver a entrenar (opcional)
 
@@ -122,10 +128,10 @@ Quedaron 9,764 fotos de entrenamiento, 1,994 de validación y 1,800 de prueba. `
 ## Limitaciones
 
 - Falla sobre todo en los daños pequeños: en prueba detectó el 16 % de los que ocupan menos del 1 % de la foto y el 58 % de los que ocupan 5 % o más.
-- VehiDE no trae autos sin daño, así que las falsas alarmas en autos sanos no se miden con este conjunto.
+- No sirve para decidir si un auto está sano: en 100 fotos de autos sin daño (Stanford Cars) marcó algo en 68, porque VehiDE no trae ejemplos sin daño.
 - El porcentaje es respecto de la foto y no del vehículo: cambia con la distancia y el encuadre.
 - Si un mismo auto fue fotografiado en días distintos, la partición por sesión no lo detecta.
 
 ## Datos y licencias
 
-Las fotos y las anotaciones son de VehiDE (Huynh et al., 2023), en la distribución publicada en [Kaggle](https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection). Las usamos con fines académicos y no las redistribuimos: en las figuras aparecen unas pocas, con los datos del perito y las placas pixelados. Los pesos de `modelo/best.pt` parten de YOLO11n-seg de Ultralytics, que tiene licencia AGPL-3.0.
+Las fotos y las anotaciones son de VehiDE (Huynh et al., 2023), en la distribución publicada en [Kaggle](https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection). Las usamos con fines académicos y no las redistribuimos: en las figuras aparecen unas pocas, con los datos del perito y las placas pixelados. Los autos sin daño son de Stanford Cars (Krause et al., 2013), en la copia de [Hugging Face](https://huggingface.co/datasets/tanganke/stanford_cars). Los pesos de `modelo/best.pt` parten de YOLO11n-seg de Ultralytics, que tiene licencia AGPL-3.0.

@@ -18,6 +18,7 @@
  "movidas_casi_duplicados": 5,
  "movidas_md5": 0,
  "movidas_componentes": 0,
+ "prueba_sin_clave_retiradas": 60,
  "conteo_final": {
   "train": 9764,
   "excluida": 387,
@@ -36,6 +37,5 @@
  "pares_cruzados": 0,
  "md5_cruzados": 0,
  "dhash_cruzados": 0,
- "disco_igual_csv": true,
- "prueba_sin_clave_retiradas": 60
+ "disco_igual_csv": true
 }

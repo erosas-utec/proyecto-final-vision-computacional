@@ -11,6 +11,8 @@
 !/_preparar_yolo.py
 !/_evaluar_baseline.py
 !/_evaluar_yolo.py
+!/_evaluar_sanos.py
+!/autos_sanos_lista.csv
 !/particion.csv
 !/figuras/
 !/resultados/
