@@ -84,7 +84,8 @@ async function aislar() {
   if (navigator.serviceWorker.controller || await Promise.race([tomado, pausa(4000)])) {
     sessionStorage.setItem("recargada", "1");
     seda.guardar();
-    location.reload();
+    addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });      // por si el navegador vuelve a mostrar esta copia
+    location.replace(location.href);      // y no reload(): así el botón atrás no regresa a esta copia sin núcleos
     await new Promise(() => {});
   }
 }
