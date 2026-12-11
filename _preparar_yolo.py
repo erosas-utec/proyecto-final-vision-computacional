@@ -161,6 +161,11 @@ def main():
     origen = {n: "train" for n in ann_train}
     origen.update({n: "val" for n in ann_val})
 
+    # comprueba que estén todas las fotos originales antes de borrar nada
+    faltan = sum(not os.path.exists(os.path.join(CARPETAS[origen[n]], n)) for n in anotaciones)
+    if faltan:
+        raise SystemExit("Faltan %d de las %d fotos originales de VehiDE en la carpeta datos. No se cambió nada." % (faltan, len(anotaciones)))
+
     # ------------------------------------------------------------ 1. partición del perfil
     split, sesion_de, n_grupos = U.particion_del_perfil(ann_train, ann_val)
     conteo_perfil = {p: len(v) for p, v in split.items()}

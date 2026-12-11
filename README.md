@@ -56,7 +56,7 @@ pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorc
 pip install -r requirements.txt
 ```
 
-Eso instala la versión sin GPU, que alcanza para todo menos para entrenar. Con una tarjeta NVIDIA conviene cambiar `cpu` por `cu121` en la cuarta línea; nosotros usamos una GTX 1050 Ti. En Mac o Linux, la tercera línea es `source .venv/bin/activate` y `torch` se instala sin `--index-url`.
+Eso instala la versión sin GPU, que alcanza para todo menos para entrenar. Con una tarjeta NVIDIA conviene cambiar `cpu` por `cu121` en la línea de `torch`; nosotros usamos una GTX 1050 Ti. En Mac o Linux, el entorno se activa con `source .venv/bin/activate` y `torch` se instala sin `--index-url`.
 
 Los cuadernos se abren en VS Code eligiendo como kernel el Python de `.venv`. Para usar Jupyter en el navegador, primero `python -m ipykernel install --user --name grupo1`, después `jupyter notebook` y ahí elegir el kernel `grupo1`.
 

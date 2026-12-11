@@ -57,6 +57,10 @@ def main():
             YOLO(str(ultimo)).train(resume=True)
         return
 
+    fotos = len(list((DATOS.parent / "images" / "train").glob("*.jpg")))
+    if fotos < 9764:
+        raise SystemExit("Hay %d fotos de entrenamiento y deben ser 9,764. Corre antes _preparar_yolo.py." % fotos)
+
     modelo = YOLO("yolo11n-seg.pt")
 
     if modo == "piloto":

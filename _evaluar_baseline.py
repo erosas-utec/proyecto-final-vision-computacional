@@ -32,6 +32,11 @@ def main():
     origen = {n: "train" for n in ann_train}
     origen.update({n: "val" for n in ann_val})
 
+    # comprueba que estén todas las fotos originales
+    faltan = sum(not os.path.exists(os.path.join(E.CARPETAS_ORIGEN[origen[n]], n)) for n in anotaciones)
+    if faltan:
+        raise SystemExit("Faltan %d de las %d fotos originales de VehiDE en la carpeta datos." % (faltan, len(anotaciones)))
+
     # ------------------------------------------------------------ 1. fidelidad con el perfil
     split_perfil, _, _ = U.particion_del_perfil(ann_train, ann_val)
     muestra = random.Random(U.SEMILLA).sample(split_perfil["test"], 400)
