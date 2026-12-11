@@ -136,11 +136,12 @@ input[type=range]:active::-webkit-slider-thumb { scale: 1.12; }
 @media (min-width: 900px) and (min-height: 500px), (orientation: landscape) and (max-height: 499px) {
   #foto { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr); height: 100svh; }
   #foto.escaneando { grid-template-columns: 1fr; }
-  .visor { position: relative; height: 100svh; border-radius: 0; }
+  .visor { position: relative; height: 100svh; border-radius: 0; padding-left: env(safe-area-inset-left); }
+  #atras { left: calc(14px + env(safe-area-inset-left)); }
   .fondo { box-shadow: none; }
   .marco { width: min(100% - 40px, (100svh - 40px) * var(--ar)); border-radius: 20px; box-shadow: 0 34px 70px -30px rgb(0 0 0 / .85); }
   .escaneando .marco { width: min(100% - 40px, (100svh - 110px) * var(--ar)); }
-  #ficha { align-content: start; overflow-y: auto; width: 100%; max-height: 100svh; padding: 26px 26px 32px; }
+  #ficha { align-content: start; overflow-y: auto; width: 100%; max-height: 100svh; padding: 26px calc(26px + env(safe-area-inset-right)) 32px 26px; scrollbar-gutter: stable; }
 }
 
 /* ------------------------------------------------------------ pantalla grande */

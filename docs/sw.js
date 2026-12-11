@@ -1,4 +1,4 @@
-// Guarda la app para que abra al instante y sin internet, y agrega las cabeceras que permiten usar varios núcleos.
+// Guarda la app para que abra sin internet y agrega las cabeceras que permiten usar varios núcleos.
 const CACHE = "peritaje-3";      // si cambia modelo.onnx hay que subir este número
 const PESADOS = /\.(onnx|wasm)$/;
 
@@ -15,18 +15,21 @@ function conCabeceras(r) {
   return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
 }
 
+let sinRedHasta = 0;      // si la red no responde, se deja de insistir por un rato
+
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url), clave = url.origin + url.pathname;
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE), guardada = await cache.match(clave);
-    if (!guardada) {
-      const r = await fetch(clave);
-      if (r.ok) e.waitUntil(cache.put(clave, r.clone()));
-      return conCabeceras(r);
-    }
-    // responde con lo guardado y, mientras tanto, trae la versión nueva para la próxima vez
-    if (!PESADOS.test(clave)) e.waitUntil(fetch(clave, { cache: "no-cache" }).then((r) => r.ok && cache.put(clave, r)).catch(() => {}));
+    if (guardada && (PESADOS.test(clave) || Date.now() < sinRedHasta)) return conCabeceras(guardada);
+    const pedido = fetch(clave, guardada ? { cache: "no-cache" } : {});
+    e.waitUntil(pedido.then((r) => { if (r.ok) return cache.put(clave, r.clone()); }).catch(() => {}));
+    if (!guardada) return conCabeceras(await pedido);
+    // con internet, la última versión; si no hay o tarda más de 2.5 segundos, la guardada
+    const r = await Promise.race([pedido.catch(() => null), new Promise((listo) => setTimeout(listo, 2500))]);
+    if (r && r.ok) return conCabeceras(r);
+    sinRedHasta = Date.now() + 30000;
     return conCabeceras(guardada);
   })());
 });
