@@ -1,5 +1,5 @@
 // Guarda la app para que abra al instante y sin internet, y agrega las cabeceras que permiten usar varios núcleos.
-const CACHE = "peritaje-3";
+const CACHE = "peritaje-3";      // si cambia modelo.onnx hay que subir este número
 const PESADOS = /\.(onnx|wasm)$/;
 
 self.addEventListener("install", () => self.skipWaiting());

@@ -7,7 +7,7 @@ const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id), $$ = (s) => [...document.querySelectorAll(s)];
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 
-let trabajador = null, listo = false, pendiente = null, actual = null, vista = "dano", foco = -1, abriendo = false, cuenta = 0;
+let trabajador = null, listo = false, pendiente = null, actual = null, vista = "dano", foco = -1, cuenta = 0, turno = 0, nucleos = 1, fallido = false, volviendo = false;
 
 // ---------------------------------------------------------------- animación de inicio
 function intro() {
@@ -90,38 +90,49 @@ async function aislar() {
   }
 }
 
-// Abre el modelo con varios núcleos; si el equipo no puede, lo intenta de nuevo con uno solo.
-function arrancarModelo(hilos) {
+// Abre el modelo con varios núcleos. Si se corta la descarga, insiste; si el equipo no puede con varios, prueba con uno.
+function arrancarModelo(hilos, intento = 0) {
   let reloj = 0;
+  fallido = false;
   const propio = trabajador = new Worker("trabajador.js");
-  const rendirse = (mensaje) => {
-    if (propio !== trabajador || listo) return;
+  const rendirse = (mensaje, descarga) => {
+    if (propio !== trabajador || listo || fallido) return;
     clearTimeout(reloj);
     propio.terminate();
-    if (hilos > 1) arrancarModelo(1); else fallo(mensaje);
+    if (descarga && intento < 4) {
+      avisar("Se cortó la conexión. Reintentando");
+      setTimeout(() => arrancarModelo(hilos, intento + 1), 1500 * 2 ** intento);
+    } else if (!descarga && hilos > 1) arrancarModelo(1);
+    else {
+      fallido = true;
+      avisar(descarga ? "No hay conexión para descargar el modelo" : "No se pudo abrir el modelo (" + mensaje + ")");
+    }
   };
   propio.onmessage = ({ data }) => {
-    if (data.tipo === "avance") $("carga").style.setProperty("--p", data.fraccion);
-    else if (data.tipo === "descargado") reloj = hilos > 1 ? setTimeout(() => rendirse("tardó demasiado"), 15000) : 0;
-    else if (data.tipo === "listo") {
+    if (data.tipo === "avance") {
+      $("carga").style.setProperty("--p", data.fraccion);
+      avisar("Preparando el modelo " + Math.round(100 * data.fraccion) + " %");
+    } else if (data.tipo === "descargado") {
+      avisar("Preparando el modelo");
+      reloj = hilos > 1 ? setTimeout(() => rendirse("tardó demasiado"), 15000) : 0;
+    } else if (data.tipo === "listo") {
       clearTimeout(reloj);
       listo = true;
       $("carga").hidden = true;
       document.documentElement.dataset.hilos = data.hilos;
       if (pendiente) analizar(pendiente);
     } else if (data.tipo === "resultado") mostrar(data);
-    else if (data.al === "cargar") rendirse(data.mensaje);
+    else if (data.al === "cargar") rendirse(data.mensaje, data.descarga);
     else if (actual && actual.id === data.id) $("estado").textContent = "No se pudo analizar esta foto";
   };
-  propio.onerror = (e) => rendirse(e.message);
+  propio.onerror = (e) => rendirse(e.message, true);
   propio.postMessage({ tipo: "cargar", hilos });
 }
 
-function fallo(mensaje) {
-  const texto = "No se pudo abrir el modelo (" + (mensaje || "error desconocido") + "). Recarga la página.";
+function avisar(texto) {
   $("carga").hidden = false;
   $("carga").querySelector("span").textContent = texto;
-  $("estado").textContent = texto;
+  if (pendiente) $("estado").textContent = texto;
 }
 
 // ---------------------------------------------------------------- foto
@@ -134,25 +145,29 @@ function cargarImagen(url) {
   });
 }
 
-// Reduce la foto a la mitad las veces que haga falta, para no perder detalle de golpe.
-function reducir(im, w, h) {
+// Lleva la foto al tamaño pedido, de mitad en mitad para no perder detalle de golpe.
+function reducir(im, w, h, leer) {
   let origen = im, aw = im.naturalWidth, ah = im.naturalHeight;
-  while (aw > 2 * w) {
+  const pasar = (pw, ph, opciones) => {
     const c = document.createElement("canvas");
-    c.width = Math.max(w, Math.round(aw / 2));
-    c.height = Math.max(h, Math.round(ah / 2));
-    const x = c.getContext("2d");
+    c.width = pw; c.height = ph;
+    const x = c.getContext("2d", opciones);
     x.imageSmoothingQuality = "high";
-    x.drawImage(origen, 0, 0, c.width, c.height);
-    origen = c; aw = c.width; ah = c.height;
+    x.fillStyle = "#fff";
+    x.fillRect(0, 0, pw, ph);
+    x.drawImage(origen, 0, 0, pw, ph);
+    soltar(origen);
+    return c;
+  };
+  while (aw > 2 * w) {
+    aw = Math.max(w, Math.round(aw / 2)); ah = Math.max(h, Math.round(ah / 2));
+    origen = pasar(aw, ah);
   }
-  const c = document.createElement("canvas");
-  c.width = w; c.height = h;
-  const x = c.getContext("2d", { willReadFrequently: true });
-  x.imageSmoothingQuality = "high";
-  x.drawImage(origen, 0, 0, w, h);
-  return c;
+  return pasar(w, h, { willReadFrequently: !!leer });
 }
+
+// Libera la memoria de los lienzos que ya no se usan (en iPhone es poca).
+function soltar(...lienzos) { for (const l of lienzos) if (l instanceof HTMLCanvasElement) l.width = l.height = 0; }
 
 // Cambia la pantalla y lleva la foto, con movimiento, desde donde estaba hasta su nuevo lugar.
 function mover(desde, hacer) {
@@ -176,27 +191,28 @@ function cambiarFase(fase, desde, hacer) {
 }
 
 async function abrir(url, ejemplo, miniatura) {
-  if (abriendo) return;
-  abriendo = true;
+  const mio = ++turno;      // si se eligen dos fotos seguidas, vale la última
   let im;
-  try { im = await cargarImagen(url); } catch (e) { alert(e.message + ". Usa una foto JPG o PNG."); return; } finally { abriendo = false; }
-  const iw = im.naturalWidth, ih = im.naturalHeight, escala = Math.min(1, LADO / Math.max(iw, ih));
+  try { im = await cargarImagen(url); } catch (e) { if (mio === turno) alert(e.message + ". Usa una foto JPG o PNG."); return; }
+  if (mio !== turno) return;
+  const iw = im.naturalWidth, ih = im.naturalHeight, escala = LADO / Math.max(iw, ih);
   const w = Math.max(1, Math.round(iw * escala)), h = Math.max(1, Math.round(ih * escala));
-  const mayor = miniatura ? NITIDEZ : Math.min(NITIDEZ, Math.max(1, Math.max(iw, ih) / Math.max(w, h)));
+  const mayor = miniatura ? NITIDEZ : Math.min(NITIDEZ, Math.max(1, 1 / escala));
   if (!actual) history.pushState({ foto: true }, "");      // así el botón atrás del celular vuelve a la portada
-  actual = { id: ++cuenta, w, h, ejemplo, miniatura, foto: reducir(im, Math.round(w * mayor), Math.round(h * mayor)), chica: reducir(im, w, h), detecciones: null, inicio: performance.now() };
+  actual = { id: ++cuenta, w, h, ejemplo, miniatura, foto: reducir(im, Math.round(w * mayor), Math.round(h * mayor)), chica: reducir(im, w, h, true), detecciones: null, inicio: performance.now() };
   if (url.startsWith("blob:")) URL.revokeObjectURL(url);
   cambiarFase("foto", miniatura, () => {
     $("ficha").hidden = true;
     $("foto").classList.add("escaneando");
     $("foto").style.setProperty("--ar", w / h);
-    $("estado").textContent = listo ? "Analizando" : "Preparando el modelo";
+    $("estado").textContent = listo ? "Analizando" : $("carga").querySelector("span").textContent;
     $("lienzo").width = actual.foto.width;
     $("lienzo").height = actual.foto.height;
     $("lienzo").getContext("2d").drawImage(actual.foto, 0, 0);
     $("halo").getContext("2d").drawImage(actual.chica, 0, 0, 32, 32);
   });
   if (listo) analizar(actual); else pendiente = actual;
+  if (fallido) arrancarModelo(nucleos);
 }
 
 function analizar(caso) {
@@ -243,6 +259,7 @@ async function mostrar(r) {
     $("vistas").style.setProperty("--de", caso.ejemplo ? 3 : 2);
     $("foto").classList.remove("escaneando");
     $("ficha").hidden = false;
+    $("ficha").scrollTop = 0;
     pintar();
     if (!quieto) dibujar(0);
   });
@@ -278,7 +295,7 @@ function pintar() {
   const { w, h, detecciones, real } = actual, tau = Number($("tau").value);
   const elegidas = detecciones.filter((d) => d.conf >= tau - 1e-9), union = new Uint8Array(w * h);
   for (const d of elegidas) for (let i = 0; i < union.length; i++) if (d.mascara[i]) union[i] = 1;
-  const area = 100 * union.reduce((a, b) => a + b, 0) / (w * h);
+  const porcentaje = (m) => (100 * m.reduce((a, b) => a + b, 0) / (w * h)).toFixed(1);
   if (foco >= elegidas.length) foco = -1;
   actual.elegidas = elegidas;
 
@@ -290,15 +307,16 @@ function pintar() {
     actual.sombra = new Path2D(elegidas[foco].figura);
     actual.sombra.rect(0, 0, $("lienzo").width, $("lienzo").height);
   }
-  const capa = document.createElement("canvas");
+  const capa = actual.capa || (actual.capa = document.createElement("canvas"));
   capa.width = $("lienzo").width; capa.height = $("lienzo").height;
   const x = capa.getContext("2d");
   for (const f of actual.figuras) if (!f.tenue) { x.fillStyle = f.color; x.fill(f.p, "evenodd"); }
-  actual.capa = capa;
   dibujar(1);
 
-  let frase = "<b data-valor=" + area.toFixed(1) + ">" + area.toFixed(1) + " %</b> de la foto está dañada";
-  if (!elegidas.length) frase = "No encontré daños con esa confianza<small>Eso no asegura que el auto esté sano.</small>";
+  const area = porcentaje(union);
+  let frase = "<b data-valor=" + area + ">" + area + " %</b> de la foto está dañada";
+  if (vista === "real") frase = "<b>" + porcentaje(real) + " %</b> de la foto es daño anotado";
+  else if (!elegidas.length) frase = "No marca ningún daño<small>Eso no asegura que el auto esté sano.</small>";
   if (real) {
     let comun = 0, total = 0;
     for (let i = 0; i < union.length; i++) { comun += union[i] & real[i]; total += union[i] | real[i]; }
@@ -358,11 +376,17 @@ function dibujar(avance) {
   }
 }
 
-function volver() { if (actual) history.back(); }
+function volver() {
+  if (!actual || volviendo) return;
+  volviendo = true;
+  history.back();
+}
 
 function cerrarFoto() {
+  volviendo = false;
   if (!actual) return;
   const mini = actual.miniatura;
+  soltar(actual.foto, actual.chica, actual.capa);
   actual = pendiente = null;
   $("tau").value = .1;
   document.documentElement.style.setProperty("--espera", "0ms");
@@ -395,6 +419,7 @@ addEventListener("drop", (e) => {
 $("qr").addEventListener("click", () => $("qrGrande").showModal());
 $("qrGrande").addEventListener("click", () => $("qrGrande").close());
 addEventListener("popstate", cerrarFoto);
+addEventListener("online", () => { if (fallido) arrancarModelo(nucleos); });
 $("otra").addEventListener("click", volver);
 $("atras").addEventListener("click", volver);
 $$("#vistas button").forEach((b) => b.addEventListener("click", () => { vista = b.dataset.vista; foco = -1; pintar(); }));
@@ -417,12 +442,13 @@ async function ponerEjemplos() {
   seda.ir(1, .5, .80);
   seda.andar();
   try { await aislar(); } catch (e) {}      // sin esto funciona igual, con un solo núcleo
-  [".portada img", "h1", ".portada p", ".principal", ".acciones .boton:nth-child(2)", "#carga", "#pruebas", "#qr", "footer"].forEach((s, n) => {
+  [".portada img", "h1", ".portada p", ".principal", ".acciones .boton:nth-child(2)", ".acciones p", "#carga", "#pruebas", "#qr", "footer"].forEach((s, n) => {
     const el = document.querySelector(s);
     el.classList.add("entra");
     el.style.setProperty("--n", n);
   });
-  arrancarModelo(self.crossOriginIsolated ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)) : 1);
+  nucleos = self.crossOriginIsolated ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)) : 1;
+  arrancarModelo(nucleos);
   ponerEjemplos().catch(() => {});
   await intro();
   await aCasa();

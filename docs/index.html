@@ -10,6 +10,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Peritaje">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Peritaje de daños">
+<meta property="og:description" content="Toma una foto de un auto y mira dónde está el daño. Grupo 1, Visión Computacional, UTEC.">
+<meta property="og:url" content="https://peritaje-vision-utec.github.io">
+<meta property="og:image" content="https://peritaje-vision-utec.github.io/portada.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fuentes/urbanist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
@@ -104,17 +110,17 @@
     <div id="vistas" role="group" aria-label="Qué mostrar sobre la foto">
       <button data-vista="dano">Daños</button><button data-vista="foto">Foto</button><button data-vista="real" hidden>Anotación</button>
     </div>
-    <div id="danos">
-      <p><span>Toca un daño para verlo</span><span>Confianza</span></p>
-      <ul id="lista"></ul>
-    </div>
     <div class="umbral">
       <label for="tau">Confianza mínima</label><output id="tauValor" for="tau"></output>
       <input id="tau" type="range" min="0.05" max="0.65" step="0.05" value="0.1">
       <p><span>Marca más</span><span>Solo lo más seguro</span></p>
     </div>
+    <div id="danos">
+      <p><span>Toca un daño para verlo</span><span>Confianza</span></p>
+      <ul id="lista"></ul>
+    </div>
     <p id="tiempo"></p>
-    <div class="pie"><button id="otra" class="boton principal"><span>Analizar otra foto</span></button></div>
+    <button id="otra" class="boton principal"><span>Analizar otra foto</span></button>
   </div>
 </main>
 

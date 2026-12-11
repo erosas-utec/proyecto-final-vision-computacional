@@ -23,8 +23,9 @@ import evaluacion as E
 BASE = E.BASE
 DOCS = os.path.join(BASE, "docs")
 EJEMPLOS = ["15062020_154838image969056.jpg", "16012020_093626image510557.jpg", "30112020_162134image540731.jpg",
-            "31012020_084720image720631.jpg", "31012020_085631image382246.jpg", "15012020_084214image677649.jpg"]
-LETREROS = {"16012020_093626image510557.jpg": (0.44, 0.0, 0.84, 0.21)}   # dirección reflejada en el vidrio
+            "15012020_092609image690105.jpg", "31012020_085631image382246.jpg", "15012020_084214image677649.jpg"]
+DATOS_PERITO = (0.0, 0.0, 0.28, 0.09)      # texto sobreimpreso en estas seis fotos: perito, placa y fecha
+LETREROS = {"16012020_093626image510557.jpg": (0.30, 0.0, 0.84, 0.21)}   # dirección reflejada en el vidrio
 
 
 def exportar_modelo():
@@ -77,7 +78,7 @@ def preparar_fotos():
     lista = []
     for k, nombre in enumerate(EJEMPLOS, 1):
         fila = particion.loc[nombre]
-        imagen = tapar(U.leer_imagen(E.ruta_reducida(fila)), U.FRANJA_PERITO)
+        imagen = tapar(U.leer_imagen(E.ruta_reducida(fila)), DATOS_PERITO)
         if nombre in U.PLACAS:
             imagen = tapar(imagen, U.PLACAS[nombre], 24)
         if nombre in LETREROS:

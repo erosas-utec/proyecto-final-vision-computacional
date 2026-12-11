@@ -84,9 +84,9 @@ void main(){
   }
 
   const sirve = gl && preparar();
-  if (sirve) { medir(); addEventListener("resize", medir); } else lienzo.classList.add("fija");
+  if (sirve) { medir(); addEventListener("resize", () => { medir(); if (quieto.matches) api.andar(); }); } else lienzo.classList.add("fija");
   const quieto = matchMedia("(prefers-reduced-motion: reduce)");
-  return {
+  const api = {
     ir(k, x, y) { Object.assign(meta, { k, x, y }); },
     andar() {
       if (!sirve || corriendo || document.hidden) return;
@@ -97,4 +97,5 @@ void main(){
     parar() { corriendo = false; cancelAnimationFrame(cuadro); },
     guardar() { sessionStorage.setItem("seda", JSON.stringify({ t: performance.now() - inicio, valor })); },
   };
+  return api;
 })();

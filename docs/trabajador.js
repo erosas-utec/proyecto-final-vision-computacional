@@ -3,7 +3,7 @@ importScripts("ort/ort.wasm.min.js");
 
 const TIPOS = 7, COEFICIENTES = 32, CONF_MINIMA = 0.05, NMS = 0.7, MAXIMO = 300;
 const ARCHIVOS = { "modelo.onnx": 6553893, "ort/ort-wasm-simd-threaded.wasm": 11246032 };      // peso de cada descarga, para la barra de avance
-let sesion = null;
+let sesion = null, descargado = false;
 
 async function descargar(url, avance) {
   const r = await fetch(url);
@@ -30,6 +30,7 @@ async function cargar(hilos) {
     bajado[url] = n;
     postMessage({ tipo: "avance", fraccion: Math.min(1, Object.values(bajado).reduce((x, y) => x + y) / total) });
   })));
+  descargado = true;
   postMessage({ tipo: "descargado" });
   ort.env.wasm.wasmPaths = new URL("ort/", self.location.href).href;
   ort.env.wasm.wasmBinary = motor.buffer;
@@ -78,6 +79,7 @@ const TRAMOS = { 8: "TL", 4: "RT", 2: "BR", 1: "LB", 12: "RL", 6: "BT", 3: "LR",
 function contorno(valor, x1, y1, x2, y2) {
   const paso = 2, nx = Math.ceil((x2 - x1) / paso) + 3, ny = Math.ceil((y2 - y1) / paso) + 3;
   const f = new Float32Array(nx * ny).fill(-1), sigue = new Map(), lineas = [];
+  let mayor = null, mayorArea = 0;
   for (let j = 1; j < ny - 1; j++) {
     for (let i = 1; i < nx - 1; i++) f[j * nx + i] = valor(Math.min(x2, x1 + (i - 1) * paso), Math.min(y2, y1 + (j - 1) * paso)) || -1e-6;
   }
@@ -100,9 +102,11 @@ function contorno(valor, x1, y1, x2, y2) {
       e = siguiente;
     }
     for (let q = 0, n = puntos.length; q < n; q += 2) area += puntos[q] * puntos[(q + 3) % n] - puntos[(q + 2) % n] * puntos[q + 1];
-    if (Math.abs(area) > 60) lineas.push(Float32Array.from(puntos));      // descarta motas
+    area = Math.abs(area);
+    if (area > 60) lineas.push(Float32Array.from(puntos));      // descarta motas
+    if (area > mayorArea) { mayor = puntos; mayorArea = area; }
   }
-  return lineas;
+  return lineas.length || !mayor ? lineas : [Float32Array.from(mayor)];
 }
 
 async function analizar(id, rgba, w, h) {
@@ -154,6 +158,6 @@ onmessage = async ({ data }) => {
     if (data.tipo === "cargar") await cargar(data.hilos);
     else await analizar(data.id, data.rgba, data.w, data.h);
   } catch (error) {
-    postMessage({ tipo: "error", al: data.tipo, id: data.id, mensaje: String(error && error.message || error) });
+    postMessage({ tipo: "error", al: data.tipo, id: data.id, descarga: !descargado, mensaje: String(error && error.message || error) });
   }
 };
