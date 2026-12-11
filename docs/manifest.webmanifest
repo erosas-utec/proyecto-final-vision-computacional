@@ -1,0 +1,13 @@
+{
+  "name": "Peritaje de daños",
+  "short_name": "Peritaje",
+  "lang": "es",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#2b292a",
+  "theme_color": "#2b292a",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

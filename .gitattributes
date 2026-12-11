@@ -1,0 +1,7 @@
+# archivos que git no debe tocar
+*.onnx binary
+*.wasm binary
+*.woff2 binary
+*.pt binary
+*.jpg binary
+*.png binary

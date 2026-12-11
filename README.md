@@ -25,18 +25,36 @@ IoU de la máscara de daño en las 1,800 fotos de prueba:
 
 El paso a paso, con el análisis y las figuras, está en [`ProyectoFinal_Grupo1.ipynb`](ProyectoFinal_Grupo1.ipynb), que se puede leer sin ejecutar nada. Si GitHub no muestra el cuaderno, se abre en [nbviewer](https://nbviewer.org/github/erosas-utec/proyecto-final-vision-computacional/blob/main/ProyectoFinal_Grupo1.ipynb).
 
+## La app
+
+**[erosas-utec.github.io/proyecto-final-vision-computacional](https://erosas-utec.github.io/proyecto-final-vision-computacional/)**
+
+![La app en el celular: inicio, portada y resultado](figuras/app.jpg)
+
+Se toma una foto con el celular y la app marca los daños, dice de qué tipo es cada uno y cuánto ocupa. El modelo corre en el mismo celular, dentro del navegador, así que la foto no se envía a ningún servidor. Después de abrirla una vez también funciona sin internet. En 150 fotos de prueba dio un IoU medio de 0.420, y el cuaderno 0.421.
+
+Para abrirla desde una copia del repositorio:
+
+```
+python -m http.server 8000 --directory docs
+```
+
+y entrar a `http://localhost:8000`.
+
 ## Qué hay en el repositorio
 
 | Archivo o carpeta | Qué es |
 |---|---|
 | `ProyectoFinal_Grupo1.ipynb` | Cuaderno principal, ya ejecutado: datos, entrenamiento, umbral, resultados y diagnóstico |
 | `demo_peritaje.ipynb` | Demo: analiza una foto y, si es de prueba, la compara con la anotación |
+| `docs/` | La app: página web, modelo en formato ONNX y fotos de ejemplo |
+| `_preparar_app.py` | Convierte el modelo y prepara las fotos de la app |
 | `_preparar_yolo.py` | Partición por sesión de fotos, imágenes reducidas a 640 y etiquetas YOLO |
 | `entrenar_yolo.py` | Entrenamiento de YOLO11n-seg |
 | `_evaluar_baseline.py`, `_evaluar_yolo.py` | Evaluación de las líneas base y del modelo |
 | `_evaluar_sanos.py`, `autos_sanos_lista.csv` | Falsas alarmas en 100 fotos de autos sin daño |
 | `utilidades.py`, `evaluacion.py` | Funciones compartidas |
-| `verificacion/` | Recálculo del IoU de prueba con un programa aparte |
+| `verificacion/` | Recálculo del IoU de prueba con un programa aparte y comparación de la app con el cuaderno |
 | `particion.csv` | Conjunto asignado a cada foto, su sesión y el motivo si fue excluida |
 | `resultados/`, `figuras/` | Métricas en CSV y JSON, y figuras |
 | `modelo/best.pt` | Pesos del modelo entrenado (unos 6 MB) |
@@ -134,4 +152,4 @@ Quedaron 9,764 fotos de entrenamiento, 1,994 de validación y 1,800 de prueba. `
 
 ## Datos y licencias
 
-Las fotos y las anotaciones son de VehiDE (Huynh et al., 2023), en la distribución publicada en [Kaggle](https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection). Las usamos con fines académicos y no las redistribuimos: en las figuras aparecen unas pocas, con los datos del perito y las placas pixelados. Los autos sin daño son de Stanford Cars (Krause et al., 2013), en la copia de [Hugging Face](https://huggingface.co/datasets/tanganke/stanford_cars). Los pesos de `modelo/best.pt` parten de YOLO11n-seg de Ultralytics, que tiene licencia AGPL-3.0.
+Las fotos y las anotaciones son de VehiDE (Huynh et al., 2023), en la distribución publicada en [Kaggle](https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection). Las usamos con fines académicos y no las redistribuimos: en las figuras aparecen unas pocas, con los datos del perito y las placas pixelados. Los autos sin daño son de Stanford Cars (Krause et al., 2013), en la copia de [Hugging Face](https://huggingface.co/datasets/tanganke/stanford_cars). Los pesos de `modelo/best.pt` parten de YOLO11n-seg de Ultralytics, que tiene licencia AGPL-3.0. La app usa ONNX Runtime Web (licencia MIT) y la tipografía Urbanist (licencia SIL OFL).

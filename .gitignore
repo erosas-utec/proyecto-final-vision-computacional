@@ -1,6 +1,7 @@
 # Solo se versiona lo que aparece en esta lista
 /*
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/requirements.txt
 !/ProyectoFinal_Grupo1.ipynb
@@ -12,12 +13,14 @@
 !/_evaluar_baseline.py
 !/_evaluar_yolo.py
 !/_evaluar_sanos.py
+!/_preparar_app.py
 !/autos_sanos_lista.csv
 !/particion.csv
 !/figuras/
 !/resultados/
 !/modelo/
 !/verificacion/
+!/docs/
 
 # Archivos pesados o que se regeneran con los scripts
 /modelo/*
