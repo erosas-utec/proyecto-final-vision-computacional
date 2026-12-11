@@ -41,8 +41,11 @@ void main(){
 }`;
   const lienzo = document.getElementById("seda");
   const gl = lienzo.getContext("webgl", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" });
-  let corriendo = false, cuadro = 0, inicio = performance.now(), uni = null;
+  let corriendo = false, cuadro = 0, inicio = performance.now(), uni = null, previo = null;
   const valor = { k: 0, x: .5, y: .62 }, meta = { k: 1, x: .5, y: .80 };   // brillo y posición de la cinta
+
+  try { previo = JSON.parse(sessionStorage.getItem("seda")); sessionStorage.removeItem("seda"); } catch (e) {}
+  if (previo) { inicio -= previo.t; Object.assign(valor, previo.valor); }      // continúa donde quedó antes de recargar
 
   function preparar() {
     const programa = gl.createProgram();
@@ -92,5 +95,6 @@ void main(){
       cuadro = requestAnimationFrame(dibujar);
     },
     parar() { corriendo = false; cancelAnimationFrame(cuadro); },
+    guardar() { sessionStorage.setItem("seda", JSON.stringify({ t: performance.now() - inicio, valor })); },
   };
 })();

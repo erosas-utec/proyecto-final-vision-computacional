@@ -27,7 +27,7 @@ El paso a paso, con el análisis y las figuras, está en [`ProyectoFinal_Grupo1.
 
 ## La app
 
-**[erosas-utec.github.io/proyecto-final-vision-computacional](https://erosas-utec.github.io/proyecto-final-vision-computacional/)**
+**[peritaje-vision-utec.github.io](https://peritaje-vision-utec.github.io)**
 
 ![La app en el celular: inicio, portada y resultado](figuras/app.jpg)
 

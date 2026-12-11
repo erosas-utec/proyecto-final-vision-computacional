@@ -2,12 +2,12 @@
 importScripts("ort/ort.wasm.min.js");
 
 const TIPOS = 7, COEFICIENTES = 32, CONF_MINIMA = 0.05, NMS = 0.7, MAXIMO = 300;
+const ARCHIVOS = { "modelo.onnx": 6553893, "ort/ort-wasm-simd-threaded.wasm": 11246032 };      // peso de cada descarga, para la barra de avance
 let sesion = null;
 
 async function descargar(url, avance) {
   const r = await fetch(url);
   if (!r.ok) throw new Error("No se pudo descargar " + url);
-  const total = Number(r.headers.get("Content-Length")) || 6.6e6;
   if (!r.body) return new Uint8Array(await r.arrayBuffer());
   const lector = r.body.getReader(), partes = [];
   let n = 0;
@@ -16,7 +16,7 @@ async function descargar(url, avance) {
     if (done) break;
     partes.push(value);
     n += value.length;
-    avance(Math.min(1, n / total));
+    avance(n);
   }
   const todo = new Uint8Array(n);
   let p = 0;
@@ -24,21 +24,18 @@ async function descargar(url, avance) {
   return todo;
 }
 
-async function cargar() {
+async function cargar(hilos) {
+  const bajado = {}, total = Object.values(ARCHIVOS).reduce((x, y) => x + y);
+  const [modelo, motor] = await Promise.all(Object.keys(ARCHIVOS).map((url) => descargar(url, (n) => {
+    bajado[url] = n;
+    postMessage({ tipo: "avance", fraccion: Math.min(1, Object.values(bajado).reduce((x, y) => x + y) / total) });
+  })));
+  postMessage({ tipo: "descargado" });
   ort.env.wasm.wasmPaths = new URL("ort/", self.location.href).href;
-  const bytes = await descargar("modelo.onnx", (f) => postMessage({ tipo: "avance", fraccion: f }));
-  const hilos = self.crossOriginIsolated ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)) : 1;
-  for (const n of hilos > 1 ? [hilos, 1] : [1]) {
-    try {
-      ort.env.wasm.numThreads = n;
-      const limite = new Promise((_, mal) => setTimeout(() => mal(new Error("El modelo tardó demasiado en abrir")), n > 1 ? 20000 : 90000));
-      sesion = await Promise.race([ort.InferenceSession.create(bytes, { executionProviders: ["wasm"], graphOptimizationLevel: "all" }), limite]);
-      postMessage({ tipo: "listo", hilos: n });
-      return;
-    } catch (e) {
-      if (n === 1) throw e;
-    }
-  }
+  ort.env.wasm.wasmBinary = motor.buffer;
+  ort.env.wasm.numThreads = hilos;
+  sesion = await ort.InferenceSession.create(modelo, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
+  postMessage({ tipo: "listo", hilos });
 }
 
 // Foto RGBA de w x h a tensor 1 x 3 x H x W, con relleno gris hasta un múltiplo de 32.
@@ -108,7 +105,7 @@ function contorno(valor, x1, y1, x2, y2) {
   return lineas;
 }
 
-async function analizar(rgba, w, h) {
+async function analizar(id, rgba, w, h) {
   const inicio = performance.now();
   const { tensor, W, H, arriba, izq } = aTensor(rgba, w, h);
   const salida = await sesion.run({ [sesion.inputNames[0]]: tensor });
@@ -149,14 +146,14 @@ async function analizar(rgba, w, h) {
     resultado.push({ tipo: c.tipo, conf: c.conf, caja: [x1, y1, x2, y2], area, mascara, contorno: contorno(valor, x1, y1, x2, y2) });
     transferir.push(mascara.buffer);
   }
-  postMessage({ tipo: "resultado", w, h, detecciones: resultado, ms: Math.round(performance.now() - inicio), msRed: Math.round(red) }, transferir);
+  postMessage({ tipo: "resultado", id, w, h, detecciones: resultado, ms: Math.round(performance.now() - inicio), msRed: Math.round(red) }, transferir);
 }
 
-onmessage = async (e) => {
+onmessage = async ({ data }) => {
   try {
-    if (e.data.tipo === "cargar") await cargar();
-    else await analizar(e.data.rgba, e.data.w, e.data.h);
+    if (data.tipo === "cargar") await cargar(data.hilos);
+    else await analizar(data.id, data.rgba, data.w, data.h);
   } catch (error) {
-    postMessage({ tipo: "error", mensaje: String(error && error.message || error) });
+    postMessage({ tipo: "error", al: data.tipo, id: data.id, mensaje: String(error && error.message || error) });
   }
 };

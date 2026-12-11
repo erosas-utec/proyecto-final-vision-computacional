@@ -7,7 +7,7 @@ const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id), $$ = (s) => [...document.querySelectorAll(s)];
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 
-let trabajador = null, listo = false, pendiente = null, actual = null, vista = "dano", foco = -1;
+let trabajador = null, listo = false, pendiente = null, actual = null, vista = "dano", foco = -1, abriendo = false, cuenta = 0;
 
 // ---------------------------------------------------------------- animación de inicio
 function intro() {
@@ -19,8 +19,6 @@ function intro() {
   };
   let terminar;
   const fin = new Promise((r) => (terminar = r));
-  seda.ir(1, .5, .80);
-  seda.andar();
   if (quieto) {
     for (const el of [...$$("#nombre span"), ...$$("#intro img")]) anima(el, { opacity: [0, 1] }, 300, 0);
     setTimeout(terminar, 1200);
@@ -85,25 +83,37 @@ async function aislar() {
   await registro;
   if (navigator.serviceWorker.controller || await Promise.race([tomado, pausa(4000)])) {
     sessionStorage.setItem("recargada", "1");
+    seda.guardar();
     location.reload();
     await new Promise(() => {});
   }
 }
 
-function arrancarModelo() {
-  trabajador = new Worker("trabajador.js");
-  trabajador.onmessage = ({ data }) => {
+// Abre el modelo con varios núcleos; si el equipo no puede, lo intenta de nuevo con uno solo.
+function arrancarModelo(hilos) {
+  let reloj = 0;
+  const propio = trabajador = new Worker("trabajador.js");
+  const rendirse = (mensaje) => {
+    if (propio !== trabajador || listo) return;
+    clearTimeout(reloj);
+    propio.terminate();
+    if (hilos > 1) arrancarModelo(1); else fallo(mensaje);
+  };
+  propio.onmessage = ({ data }) => {
     if (data.tipo === "avance") $("carga").style.setProperty("--p", data.fraccion);
+    else if (data.tipo === "descargado") reloj = hilos > 1 ? setTimeout(() => rendirse("tardó demasiado"), 15000) : 0;
     else if (data.tipo === "listo") {
+      clearTimeout(reloj);
       listo = true;
       $("carga").hidden = true;
       document.documentElement.dataset.hilos = data.hilos;
       if (pendiente) analizar(pendiente);
     } else if (data.tipo === "resultado") mostrar(data);
-    else fallo(data.mensaje);
+    else if (data.al === "cargar") rendirse(data.mensaje);
+    else if (actual && actual.id === data.id) $("estado").textContent = "No se pudo analizar esta foto";
   };
-  trabajador.onerror = (e) => fallo(e.message);
-  trabajador.postMessage({ tipo: "cargar" });
+  propio.onerror = (e) => rendirse(e.message);
+  propio.postMessage({ tipo: "cargar", hilos });
 }
 
 function fallo(mensaje) {
@@ -143,37 +153,39 @@ function reducir(im, w, h) {
   return c;
 }
 
-// Aplica un cambio de pantalla con transición, si el navegador la tiene.
-function transicion(hacer) {
-  if (!document.startViewTransition || quieto || document.hidden) { hacer(); return null; }
-  const t = document.startViewTransition(hacer);
-  t.ready.catch(() => {});
-  t.finished.catch(() => {});
-  return t;
+// Cambia la pantalla y lleva la foto, con movimiento, desde donde estaba hasta su nuevo lugar.
+function mover(desde, hacer) {
+  const a = desde && desde.getBoundingClientRect();
+  hacer();
+  scrollTo(0, 0);
+  if (quieto || !a || !a.width) return;
+  const marco = document.querySelector(".marco"), b = marco.getBoundingClientRect();
+  marco.animate([{ transformOrigin: "0 0", transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px) scale(" + a.width / b.width + "," + a.height / b.height + ")" },
+    { transformOrigin: "0 0", transform: "none" }], { duration: 700, easing: SALE });
 }
 
-function cambiarFase(fase, hacer) {
-  const t = transicion(() => {
+function cambiarFase(fase, desde, hacer) {
+  mover(desde, () => {
     document.documentElement.dataset.fase = fase;
     $("casa").hidden = fase !== "casa";
     $("foto").hidden = fase !== "foto";
     hacer();
-    scrollTo(0, 0);
   });
-  if (fase === "casa") seda.andar(); else setTimeout(seda.parar, 350);
-  return t;
+  if (fase === "casa") seda.andar(); else seda.parar();
 }
 
 async function abrir(url, ejemplo, miniatura) {
+  if (abriendo) return;
+  abriendo = true;
   let im;
-  try { im = await cargarImagen(url); } catch (e) { alert(e.message + ". Usa una foto JPG o PNG."); return; }
+  try { im = await cargarImagen(url); } catch (e) { alert(e.message + ". Usa una foto JPG o PNG."); return; } finally { abriendo = false; }
   const iw = im.naturalWidth, ih = im.naturalHeight, escala = Math.min(1, LADO / Math.max(iw, ih));
   const w = Math.max(1, Math.round(iw * escala)), h = Math.max(1, Math.round(ih * escala));
   const mayor = miniatura ? NITIDEZ : Math.min(NITIDEZ, Math.max(1, Math.max(iw, ih) / Math.max(w, h)));
-  actual = { w, h, ejemplo, miniatura, foto: reducir(im, Math.round(w * mayor), Math.round(h * mayor)), chica: reducir(im, w, h), detecciones: null, inicio: performance.now() };
-  if (miniatura) miniatura.style.viewTransitionName = "foto";
-  cambiarFase("foto", () => {
-    if (miniatura) miniatura.style.viewTransitionName = "";
+  if (!actual) history.pushState({ foto: true }, "");      // así el botón atrás del celular vuelve a la portada
+  actual = { id: ++cuenta, w, h, ejemplo, miniatura, foto: reducir(im, Math.round(w * mayor), Math.round(h * mayor)), chica: reducir(im, w, h), detecciones: null, inicio: performance.now() };
+  if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+  cambiarFase("foto", miniatura, () => {
     $("ficha").hidden = true;
     $("foto").classList.add("escaneando");
     $("foto").style.setProperty("--ar", w / h);
@@ -190,7 +202,7 @@ function analizar(caso) {
   pendiente = null;
   $("estado").textContent = "Analizando";
   const datos = caso.chica.getContext("2d").getImageData(0, 0, caso.w, caso.h);
-  trabajador.postMessage({ tipo: "analizar", rgba: datos.data, w: caso.w, h: caso.h }, [datos.data.buffer]);
+  trabajador.postMessage({ tipo: "analizar", id: caso.id, rgba: datos.data, w: caso.w, h: caso.h }, [datos.data.buffer]);
 }
 
 // ---------------------------------------------------------------- resultado
@@ -212,7 +224,7 @@ function mascaraReal(caso) {
 
 async function mostrar(r) {
   const caso = actual;
-  if (!caso) return;
+  if (!caso || caso.id !== r.id) return;      // la persona ya está en otra foto
   const minimo = quieto ? 0 : 1500;      // deja ver al menos una pasada del escáner
   await pausa(Math.max(0, minimo - (performance.now() - caso.inicio)));
   if (caso !== actual) return;
@@ -225,16 +237,14 @@ async function mostrar(r) {
   }
   vista = "dano";
   foco = -1;
-  const t = transicion(() => {
+  mover(document.querySelector(".marco"), () => {
     document.querySelector('[data-vista="real"]').hidden = !caso.ejemplo;
     $("vistas").style.setProperty("--de", caso.ejemplo ? 3 : 2);
     $("foto").classList.remove("escaneando");
     $("ficha").hidden = false;
     pintar();
     if (!quieto) dibujar(0);
-    scrollTo(0, 0);
   });
-  if (t) await t.updateCallbackDone;
   if (navigator.vibrate) navigator.vibrate(12);
   if (!quieto) revelar(caso);
 }
@@ -347,19 +357,15 @@ function dibujar(avance) {
   }
 }
 
-function volver() {
+function volver() { if (actual) history.back(); }
+
+function cerrarFoto() {
   if (!actual) return;
   const mini = actual.miniatura;
   actual = pendiente = null;
   $("tau").value = .1;
   document.documentElement.style.setProperty("--espera", "0ms");
-  const t = cambiarFase("casa", () => {
-    if (!mini) return;
-    mini.style.viewTransitionName = "foto";
-    $("ejemplos").scrollLeft = mini.parentElement.offsetLeft - 24;
-  });
-  if (mini && t) t.finished.then(() => (mini.style.viewTransitionName = ""));
-  else if (mini) mini.style.viewTransitionName = "";
+  cambiarFase("casa", null, () => { if (mini) $("ejemplos").scrollLeft = mini.parentElement.offsetLeft - 24; });
 }
 
 // ---------------------------------------------------------------- eventos
@@ -387,6 +393,7 @@ addEventListener("drop", (e) => {
 });
 $("qr").addEventListener("click", () => $("qrGrande").showModal());
 $("qrGrande").addEventListener("click", () => $("qrGrande").close());
+addEventListener("popstate", cerrarFoto);
 $("otra").addEventListener("click", volver);
 $("atras").addEventListener("click", volver);
 $$("#vistas button").forEach((b) => b.addEventListener("click", () => { vista = b.dataset.vista; foco = -1; pintar(); }));
@@ -406,13 +413,15 @@ async function ponerEjemplos() {
 }
 
 (async () => {
-  await aislar();
+  seda.ir(1, .5, .80);
+  seda.andar();
+  try { await aislar(); } catch (e) {}      // sin esto funciona igual, con un solo núcleo
   [".portada img", "h1", ".portada p", ".principal", ".acciones .boton:nth-child(2)", "#carga", "#pruebas", "#qr", "footer"].forEach((s, n) => {
     const el = document.querySelector(s);
     el.classList.add("entra");
     el.style.setProperty("--n", n);
   });
-  arrancarModelo();
+  arrancarModelo(self.crossOriginIsolated ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)) : 1);
   ponerEjemplos().catch(() => {});
   await intro();
   await aCasa();
